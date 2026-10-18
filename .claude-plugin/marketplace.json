@@ -2,7 +2,7 @@
   "name": "android-developer",
   "owner": {
     "name": "Agnidia",
-    "email": "support@igrsoft.com"
+    "email": "support@agnidia.com"
   },
   "metadata": {
     "description": "Android development toolkit with specialized agents for Kotlin, Jetpack Compose, and Gradle.",
