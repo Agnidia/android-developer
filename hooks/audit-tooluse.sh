@@ -72,9 +72,8 @@ fi
 
 # ---------- Advisory de-duplication ----------
 # Every installed dev plugin registers its own copy of this hook, and all of them
-# fire on the same event, so a single tool call landed in audit.jsonl six times
-# (twelve for subagent-stop, which fires twice per stop). In one five-hour run
-# that was 2,265 of 2,837 rows — 80% of the audit trail — and every reader
+# fire on the same event, so a single event landed in audit.jsonl six times. In one
+# five-hour run the copies were 80% of the audit trail, and every reader
 # (refine-branch-target.sh, publish-pl-issue.sh, the retrospective) paid to parse
 # all of it.
 #

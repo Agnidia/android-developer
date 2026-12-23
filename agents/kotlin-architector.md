@@ -23,7 +23,7 @@ architecture-specific; do not restate the base.
 
 Default frontmatter: `model: opus`, `effort: xhigh`. Architecture pattern selection,
 module-graph trade-offs, and Hilt-scope reasoning are long-chain decisions that warrant
-the top tier. `xhigh` is honored only on Opus — Sonnet silently falls back to `high`.
+the top tier.
 See `skills/_shared/model-selection.md`.
 
 ## Pattern Catalog

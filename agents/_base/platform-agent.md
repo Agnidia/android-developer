@@ -20,6 +20,7 @@ Shared behavior for all android-developer agents — the `android-developer` rou
 - **Single-command Bash invocations**: scoped `Bash(cmd:*)` permissions cannot
   match compound commands. Use `./gradlew :module:task`, `adb <subcommand>` —
   never `cd X && ...` chains or `;`/`|`-joined command lines.
+- A handle is not a result. In a background subagent a command moves to the background after 3 minutes. The call then returns a task ID with partial or empty output. Wait for the completion notice and read the full output before you report a pass, a failure or a test count. Never end your turn on a handle, and never start the same build again beside it.
 - Min/target SDK and AGP/Kotlin versions are project-defined — read them from the build
   scripts the project actually has; never assume a version. Kotlin DSL + version catalog
   (`build.gradle.kts`, `gradle/libs.versions.toml`) is the default assumption; Groovy

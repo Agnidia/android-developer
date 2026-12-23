@@ -13,6 +13,15 @@ set -eu
 SELF_TEST=0
 [ "${1:-}" = "--self-test" ] && SELF_TEST=1
 
+# agent_fields <payload> — {agent_id, agent_type} when a subagent compacts. The main
+# conversation sends neither, and an unreadable payload yields {}: attribution is
+# optional and must never stop the checkpoint.
+agent_fields() {
+  printf '%s' "$1" | jq -c '
+    {agent_id, agent_type} | with_entries(select(.value | type == "string" and . != ""))
+  ' 2>/dev/null || printf '{}'
+}
+
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-.}"
 CONTEXT_DIR="$PROJECT_DIR/.context"
 LOG_DIR="$CONTEXT_DIR/logs"
@@ -37,18 +46,31 @@ if [ "$SELF_TEST" -eq 1 ]; then
       || { echo "precompact-checkpoint: self-test FAIL (jq validation)"; rm -rf "$TMP"; exit 1; }
   fi
   rm -rf "$TMP"
+  if command -v jq >/dev/null 2>&1; then
+    [ "$(agent_fields '{"agent_id":"a1","agent_type":"android-developer:x","trigger":"auto"}')" \
+      = '{"agent_id":"a1","agent_type":"android-developer:x"}' ] \
+      && [ "$(agent_fields '{"trigger":"auto"}')" = '{}' ] \
+      && [ "$(agent_fields 'not json')" = '{}' ] \
+      || { echo "precompact-checkpoint: self-test FAIL (agent fields)"; exit 1; }
+  fi
   echo "precompact-checkpoint: self-test OK"
   exit 0
 fi
 
+AGENT='{}'
+if [ ! -t 0 ] && command -v jq >/dev/null 2>&1; then
+  AGENT=$(agent_fields "$(cat)")
+  [ -n "$AGENT" ] || AGENT='{}'
+fi
+
 if [ ! -f "$STATE_FILE" ]; then
   if command -v jq >/dev/null 2>&1; then
-    jq -cn --arg ts "$(date -u +%FT%TZ)" '{
+    jq -cn --arg ts "$(date -u +%FT%TZ)" --argjson agent "$AGENT" '{
       ts: $ts,
       actor: "android-developer:hook:precompact",
       action: "precompact_checkpoint",
       result: "skipped",
-      metadata: { advisory: true, reason: "no state.json" }
+      metadata: ({ advisory: true, reason: "no state.json" } + $agent)
     }' >> "$LOG_DIR/audit.jsonl" || true
   fi
   exit 0
@@ -70,17 +92,18 @@ if command -v jq >/dev/null 2>&1; then
     --arg ts "$(date -u +%FT%TZ)" \
     --arg state_file "${CHECKPOINT#"$PROJECT_DIR"/}" \
     --arg run_index "$RUN_INDEX" \
-    --argjson artifacts "$ARTIFACTS" '{
+    --argjson artifacts "$ARTIFACTS" \
+    --argjson agent "$AGENT" '{
       ts: $ts,
       actor: "android-developer:hook:precompact",
       action: "precompact_checkpoint",
       result: "ok",
-      metadata: {
+      metadata: ({
         advisory: true,
         state_file: $state_file,
         run_index: $run_index,
         artifacts: $artifacts
-      }
+      } + $agent)
     }' >> "$LOG_DIR/audit.jsonl" || true
 fi
 
