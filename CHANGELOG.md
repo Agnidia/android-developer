@@ -5,6 +5,24 @@ All notable changes to the android-developer plugin are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] — 2026-12-23
+
+The plugin follows Claude Code 2.1.357 and corpflow 4.2.1. The version is a MINOR: the minimum Claude Code is now enforced, so an older build does not load the plugin.
+
+### Changed
+
+- **Minimum Claude Code is 2.1.357.** `engines["claude-code"]` in `plugin.json` enforces it, the same minimum as corpflow 4.2.1.
+- `CORPFLOW.md` targets corpflow 4.2.1. New: the tree hash and log paths a DV specialist returns, the reads and `model` overrides that corpflow hooks deny, effort on nested calls, green acceptance commands, raise-only sweep `class`, how `blocks_next_stage` clears, and the optional `info` severity. Paragraphs are no longer hard-wrapped, which keeps the file in its 300-line budget.
+- Agents and `/build-test`: a build or test call that moves to the background returns a handle, not a result. Wait for the completion notice before a pass or a count.
+- `skills/_shared/model-selection.md`: Opus 5.6, Sonnet 5.6 and Haiku 5.5, current cost ratios, and every effort level on all three. The `opus` override is for standalone use only.
+- `hooks/precompact-checkpoint.sh`: the audit row names the subagent that compacts.
+
+### Fixed
+
+- `CORPFLOW.md` question options use `{ label: …, detail: … }`. The corpflow gate counts `label:` entries, so a `decision` question in the old bullet form failed the stage.
+- `CORPFLOW.md` did not list `tests_executed`, which corpflow 4.2 requires on every DV artifact, or the H2 headings that it allows. The DR focus list is now an H3, because its H2 is denied.
+- The `build-test` helpers use `${1}` and `$(1)`. Claude Code can replace a bare `$1` in a command body with the caller's argument. `scripts/arg-token-lint.sh` rejects new ones.
+
 ## [1.5.1] — 2026-09-07
 
 A green Gradle unit-test task prints no test count, so a suite that ran 71 tests and one that ran

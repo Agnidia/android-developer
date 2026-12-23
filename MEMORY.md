@@ -4,10 +4,10 @@
 
 | Field | Value |
 |-------|-------|
-| Plugin version | 1.5.1 |
-| corpflow compatibility | v4.0.27 |
-| Claude Code min required | 2.1.169 |
-| Last updated | 2026-09-07 |
+| Plugin version | 1.6.0 |
+| corpflow compatibility | v4.2.1 |
+| Claude Code min required | 2.1.357 |
+| Last updated | 2026-12-23 |
 
 Version strings move together (plugin.json, marketplace.json metadata, README
 header, this table, CHANGELOG.md) per the corpflow `/cc-update` convention.
@@ -143,6 +143,10 @@ This section keeps the long-form rationale for the entries.
 **Agent names are plugin-unique by rule** (since 1.4.0): every functional-role agent
 carries the `and-` prefix. A bare name that another dev plugin also ships gets silently
 overwritten at install and collides on `error_file`. Do not add an agent without it.
+
+### 1.6.0 — 2026-12-23 Claude Code 2.1.357 and corpflow 4.2.1
+
+Minimum Claude Code 2.1.357, enforced by `engines`. `CORPFLOW.md` gains the required `tests_executed`, body anchors, tree hash, denied reads and `model` overrides, and the raise-only sweep class. A backgrounded call is a handle, not a result. **Why a MINOR**: the enforced minimum changes who can load the plugin.
 
 ### 1.4.0 — 2026-07-29 Agent Rename + Platform-Leak Audit
 

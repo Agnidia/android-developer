@@ -16,15 +16,19 @@ sync with it.
 | Model | Relative Cost | Use For |
 |-------|---------------|---------|
 | **haiku** | 1x (baseline) | Mechanical remediation, dependency operations, formatting |
-| **sonnet** | ~10x haiku | Implementation, review, test generation, routing |
-| **opus** | ~50x haiku | Architecture selection, deep threat analysis |
+| **sonnet** | ~20x haiku | Implementation, review, test generation, routing |
+| **opus** | ~40x haiku | Architecture selection, deep threat analysis |
+
+A haiku prompt over 100K tokens costs 5x its base rate, so a haiku agent with a
+large context loses most of its price advantage.
 
 ## Effort Levels
 
-`low` ○, `medium` ◐, `high` ●, `xhigh` ⬣.
+`low` ○, `medium` ◐, `high` ●, `xhigh` ⬣, `max` ⬛.
 
-- `xhigh` is honored **only on Opus** — Sonnet/Haiku silently fall back to `high`,
-  so raising effort without raising the model is a no-op.
+- The aliases resolve to Opus 5.6, Sonnet 5.6 and Haiku 5.5. All three accept `low`
+  through `max`, so every `effort:` in the table is live, the haiku ones included.
+  An organization or provider can hold an alias back; read the live value from `/model`.
 - Reserve `xhigh` for the hardest long-chain reasoning (architecture trade-offs,
   module-graph design, deep threat modeling).
 
@@ -41,6 +45,10 @@ sync with it.
 | `and-dependency-manager` | haiku | low | 30 | — mechanical version-catalog/CVE operations |
 
 ## Applying an Override
+
+**Standalone only.** Under an orchestrating plugin pass no `model`: each agent runs
+on its frontmatter tier, and the orchestrator can deny a call that asks for a higher
+one.
 
 Pass `model`/`effort` on the `Task()` call (per-invocation; does not edit
 frontmatter). Only override when complexity warrants it — the sonnet/high default

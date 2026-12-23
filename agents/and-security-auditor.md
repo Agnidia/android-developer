@@ -25,7 +25,7 @@ remediation. The notes below are security-specific; do not restate the base.
 Default frontmatter: `model: sonnet`, `effort: high`. Sonnet suffices for standard
 permission, storage, transport, and secrets reviews. For deep threat modeling (multi-
 surface deep-link/WebView taint analysis, IPC trust-boundary mapping), callers may
-override to `model: opus` with `effort: xhigh`. `xhigh` is honored only on Opus.
+override to `model: opus` with `effort: xhigh`.
 
 ## Audit Areas
 

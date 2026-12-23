@@ -41,7 +41,8 @@ instead of the whole log. Keep the green path deterministic and shell-only.]
    with the excerpt.
 7. **Tool-missing never hard-fails.** If `./gradlew` cannot run (no JDK), print the hint
    and report — do not crash.
-8. **Never enter plan mode.** Execute the procedure.
+8. **A handle is not a result.** A long build or test call can move to the background and return a task ID with partial or empty output. Wait for its completion notice before you start the next phase, and never count or report from the partial output.
+9. **Never enter plan mode.** Execute the procedure.
 
 ## Usage
 
@@ -126,10 +127,10 @@ Runs unconditionally, on the red path too.
 2. Sum the `<testsuite>` attributes over every `TEST-*.xml` there:
 
    ```bash
-   sum_attr() {  # $1=attr, $2=dir; 0 if nothing matches
-     find "$2" -name 'TEST-*.xml' -exec cat {} + 2>/dev/null \
-       | grep -o '<testsuite [^>]*' | grep -oE " $1=\"[0-9]+\"" \
-       | grep -oE '[0-9]+' | awk '{ s += $1 } END { print s + 0 }'
+   sum_attr() {  # args: attr, dir; 0 if nothing matches
+     find "${2}" -name 'TEST-*.xml' -exec cat {} + 2>/dev/null \
+       | grep -o '<testsuite [^>]*' | grep -oE " ${1}=\"[0-9]+\"" \
+       | grep -oE '[0-9]+' | awk '{ s += $(1) } END { print s + 0 }'
    }
    ```
 
@@ -150,11 +151,11 @@ marker says whose result files these are, the XML says how many.
 ### Reading the task outcome
 
 ```bash
-outcome_of() {  # $1=log; prints the outcome word, `executed`, or `unresolved`
+outcome_of() {  # arg: log; prints the outcome word, `executed`, or `unresolved`
   local l
-  l=$(grep -E "^> Task ${TASK}( |$)" "$1" | tail -1)
+  l=$(grep -E "^> Task ${TASK}( |$)" "${1}" | tail -1)
   [ -n "$l" ] || { echo unresolved; return; }
-  awk '{ print ($4 == "" ? "executed" : $4) }' <<<"$l"
+  awk '{ print ($(4) == "" ? "executed" : $(4)) }' <<<"$l"
 }
 ```
 

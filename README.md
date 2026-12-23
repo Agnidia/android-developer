@@ -6,7 +6,8 @@ corpflow 11-stage pipeline.
 
 | Field | Value |
 |-------|-------|
-| Plugin version | 1.5.1 |
+| Plugin version | 1.6.0 |
+| Claude Code min version | 2.1.357 |
 | License | Apache-2.0 |
 | Build tooling | Gradle / adb (Bash-only — no Android build MCP exists) |
 | Evidence norm | `requires_screenshots: false` + cli-fallback transcripts |
